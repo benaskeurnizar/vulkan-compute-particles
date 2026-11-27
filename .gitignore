@@ -1,0 +1,23 @@
+# Build output folder (compiled files, regenerated every build)
+build/
+
+# Compiled objects, executables and debug files
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.lib
+*.exp
+
+# SDL package (download it yourself, see the README)
+SDL3*/
+
+# Backup and temp files (e.g. Emacs file~)
+*~
+\#*\#
+.\#*
+
+# Editor and OS files
+.vs/
+.vscode/
+Thumbs.db
