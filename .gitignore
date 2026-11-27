@@ -1,16 +1,12 @@
 # Build output folder (compiled files, regenerated every build)
-build/
+builds/
 
 # Compiled objects, executables and debug files
 *.obj
 *.exe
 *.pdb
 *.ilk
-*.lib
 *.exp
-
-# SDL package (download it yourself, see the README)
-SDL3*/
 
 # Backup and temp files (e.g. Emacs file~)
 *~
