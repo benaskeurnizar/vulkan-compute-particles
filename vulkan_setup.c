@@ -1,10 +1,23 @@
 
 #include "vulkan_setup.h"
 
+void createQueryPool(vulkanStruct* vc){
+  VkPhysicalDeviceProperties props = {0};
+  vkGetPhysicalDeviceProperties(vc->deviceCtx.physicalDevice,&props);
+  vc->timeStampPeriod = props.limits.timestampPeriod;
+  
+  VkQueryPoolCreateInfo poolInfo = {0};
+  poolInfo.sType = VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO;
+  poolInfo.queryType = VK_QUERY_TYPE_TIMESTAMP;
+  poolInfo.queryCount = 4;//NOTE: based on what???  it is how many timestamps you plan to write per frame. Each vkCmdWriteTimestamp uses one slot
+  if(vkCreateQueryPool(vc->deviceCtx.device,&poolInfo,NULL,&vc->queryPool) != VK_SUCCESS){
+    fprintf(stderr,"failed to create query pool! \n");
+    exit(EXIT_FAILURE);
+  }
+}
 
 
-
-void initVulkan(vulkanStruct* vc,Particle* particles,int particleCount){
+void initVulkan(vulkanStruct* vc,Particle* particles,int particleCount,int width,int height){
   createInstanceCtx(&(vc->instanceCtx));
   createDeviceCtx(&(vc->instanceCtx),&(vc->deviceCtx));
   createDescriptorLayout(&(vc->descriptorsCtx),&(vc->deviceCtx));
@@ -17,15 +30,27 @@ void initVulkan(vulkanStruct* vc,Particle* particles,int particleCount){
   vc->readbackBuffer = (ReadbackBuffers*)calloc(1,sizeof(ReadbackBuffers));
   createReadBackBuffer((vc->readbackBuffer),&(vc->deviceCtx),particles,particleCount);
 
-  createDescriptorPoolsSets(&(vc->descriptorsCtx),&(vc->deviceCtx),(vc->particleBuffers));
+  vc->gridBuffer.cell_size = 4.0;
+  vc->gridBuffer.cols = (width+ vc->gridBuffer.cell_size - 1)/ vc->gridBuffer.cell_size;
+  vc->gridBuffer.rows = (height+ vc->gridBuffer.cell_size - 1)/ vc->gridBuffer.cell_size;
+  vc->gridBuffer.num_cells = vc->gridBuffer.cols * vc->gridBuffer.rows;
+  createGridBuffer(&(vc->gridBuffer),&(vc->deviceCtx),&(vc->commandsCtx),vc->gridBuffer.num_cells,particleCount);
+  
+  createDescriptorPoolsSets(&(vc->descriptorsCtx),&(vc->deviceCtx),vc->particleBuffers,&(vc->gridBuffer));
 
   createSyncObjects(&(vc->syncCtx),&(vc->deviceCtx));
+
+  createQueryPool(vc);
+
+  
 }
 
 
 void cleanupVulkan(vulkanStruct* vc){
+
   vkDeviceWaitIdle(vc->deviceCtx.device);
 
+  vkDestroyQueryPool(vc->deviceCtx.device,vc->queryPool,NULL);
   cleanupSyncObjects(&(vc->syncCtx),&(vc->deviceCtx));
   cleanupDescriptorPoolSets(&(vc->descriptorsCtx),&(vc->deviceCtx));
   
@@ -35,11 +60,15 @@ void cleanupVulkan(vulkanStruct* vc){
   cleanReadBackBuffer(vc->readbackBuffer,&(vc->deviceCtx));
   free(vc->readbackBuffer);
 
+  cleanGridBuffer(&(vc->gridBuffer),&(vc->deviceCtx),&(vc->commandsCtx));
+
   cleanupCommandCtx(&(vc->commandsCtx),&(vc->deviceCtx));
   cleanupPipelineCtx(&(vc->pipelineCtx),&(vc->deviceCtx));
   cleanDescriptorLayout(&(vc->descriptorsCtx),&(vc->deviceCtx));
   cleanupDeviceCtx(&(vc->deviceCtx));
   cleanupInstanceCtx(&(vc->instanceCtx));
+
+  
 }
 
 /*

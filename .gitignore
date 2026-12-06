@@ -8,6 +8,8 @@ builds/
 *.ilk
 *.exp
 
+NEXT.txt
+
 # Backup and temp files (e.g. Emacs file~)
 *~
 \#*\#

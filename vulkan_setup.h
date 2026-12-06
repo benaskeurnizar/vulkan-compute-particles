@@ -21,8 +21,12 @@ typedef struct{
   
   FrameUniforms* particleBuffers;
   ReadbackBuffers* readbackBuffer;
+  GridBuffer gridBuffer;
+
+  VkQueryPool queryPool;
+  float timeStampPeriod;
 }vulkanStruct;
 
-void initVulkan(vulkanStruct* vc,Particle* particles,int particleCount);
+void initVulkan(vulkanStruct* vc,Particle* particles,int particleCount,int width,int height);
 
 void cleanupVulkan(vulkanStruct* vc);

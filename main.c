@@ -7,8 +7,8 @@
 #include "game.h"
 #include "SDL3\SDL.h"
 
-#define WIDTH  800
-#define HEIGHT 600
+#define WIDTH  1200
+#define HEIGHT 800
 
 
 
@@ -27,12 +27,12 @@ int main(){
   if (!renderer) { fprintf(stderr, "window: %s\n", SDL_GetError()); return 1; }
   SDL_SetRenderVSync(renderer, 1);
 
-  int particlesCount = 1000;
+  int particlesCount = 10000;
   Particle* particles = malloc(sizeof(Particle) * particlesCount);
   initParticles(particles,particlesCount,WIDTH,HEIGHT);
 
   vulkanStruct vc;
-  initVulkan(&vc,particles,particlesCount);
+  initVulkan(&vc,particles,particlesCount,WIDTH,HEIGHT);
 
   int running = 1;
   int frameCount = 0;

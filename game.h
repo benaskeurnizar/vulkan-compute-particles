@@ -13,8 +13,14 @@ typedef struct{
   uint32_t particleCount;
   float particleDiameter;
   uint32_t width,height;
-  uint32_t collision_call;
+  uint32_t mode;
+  float cellSize;
+  uint32_t  cols;
+  uint32_t  rows;
+  uint32_t  numCells;
 }pushConstants;
+
+
 
 
 void initParticles(Particle* particles,int particlesCount,int width,int height);

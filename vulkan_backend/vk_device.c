@@ -47,7 +47,18 @@ bool isDeviceSuitable(VkPhysicalDevice device){
   QueueFamilyIndices indices = findQueueFamilies(device);
   bool extensionsSupported = checkDeviceExtensionSupport(device);
   
-  return indices.computeFamilyHasValue && extensionsSupported;
+  bool timeStampSupported = false;
+  if(indices.computeFamilyHasValue){
+    uint32_t count = 0;
+    vkGetPhysicalDeviceQueueFamilyProperties(device,&count,NULL);
+    VkQueueFamilyProperties* fams = (VkQueueFamilyProperties*)malloc(sizeof(VkQueueFamilyProperties)*count);
+    vkGetPhysicalDeviceQueueFamilyProperties(device,&count,fams);
+    if(fams[indices.computeFamily].timestampValidBits > 0){
+      timeStampSupported = true;
+    }
+    free(fams);
+  }
+  return indices.computeFamilyHasValue && extensionsSupported && timeStampSupported;
 }
 
 void pickPhysicalDevice(VkInstanceCtx* Instance,VkDeviceCtx* Device){
@@ -69,6 +80,8 @@ void pickPhysicalDevice(VkInstanceCtx* Instance,VkDeviceCtx* Device){
     fprintf(stderr,"failed to find GPUs with Vulkan support! \n");
     exit(EXIT_FAILURE);
   }
+
+  
   free(devices);
 }
 

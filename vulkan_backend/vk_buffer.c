@@ -104,6 +104,57 @@ void createParticlesBuffer(FrameUniforms* particlesBuffers,VkDeviceCtx* deviceCt
   vkFreeMemory(deviceCtx->device,stagingBufferMemory,NULL);
 }
 
+//void createGridBuffer(GridBuffer* grid,VkDeviceCtx* deviceCtx,CommandCtx* commandCtx,uint32_t* cellCount,uint32_t* cellStart,uint32_t* cellParticles,uint32_t num_cells,uint32_t particlesCount)
+
+void createGridBuffer(GridBuffer* grid,VkDeviceCtx* deviceCtx,CommandCtx* commandCtx,uint32_t num_cells,uint32_t particlesCount){
+  int max_particles_per_cell = 8;
+  VkDeviceSize cellCountSize = sizeof(uint32_t)*num_cells;
+  VkDeviceSize cellStartSize = sizeof(uint32_t)*num_cells;
+  VkDeviceSize cellParticlesSize = sizeof(uint32_t)*num_cells* max_particles_per_cell;
+
+  //VkBuffer stagingBuffer = {0};
+  //VkDeviceMemory stagingBufferMemory = {0};
+  //NOTE: first the cell count buffer
+  //createBuffer(deviceCtx,cellCountSize,VK_BUFFER_USAGE_TRANSFER_SRC_BIT,VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT|VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,&stagingBuffer,&stagingBufferMemory);
+
+  //void* data;
+  // vkMapMemory(deviceCtx->device, stagingBufferMemory, 0, cellCountSize, 0, &data);
+  //memcpy(data,cellCount,(size_t)cellCountSize);
+  //vkUnmapMemory(deviceCtx->device,stagingBufferMemory);
+  
+  createBuffer(deviceCtx,cellCountSize,VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,&(grid->cellCountBuffer),&(grid->cellCountMemory));
+  //copyBuffer(commandCtx,deviceCtx,stagingBuffer,grid->cellCountBuffer,cellCountSize);
+
+  //vkDestroyBuffer(deviceCtx->device,stagingBuffer,NULL);
+  //vkFreeMemory(deviceCtx->device,stagingBufferMemory,NULL);
+
+  //NOTE: now the cell start buffer
+  //createBuffer(deviceCtx,cellStartSize,VK_BUFFER_USAGE_TRANSFER_SRC_BIT,VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT|VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,&stagingBuffer,&stagingBufferMemory);
+
+  //vkMapMemory(deviceCtx->device, stagingBufferMemory, 0, cellStartSize, 0, &data);
+  //memcpy(data,cellStart,(size_t)cellStartSize);
+  //vkUnmapMemory(deviceCtx->device,stagingBufferMemory);
+  
+  createBuffer(deviceCtx,cellStartSize,VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,&(grid->cellStartBuffer),&(grid->cellStartMemory));
+  //copyBuffer(commandCtx,deviceCtx,stagingBuffer,grid->cellStartBuffer,cellStartSize);
+
+  // vkDestroyBuffer(deviceCtx->device,stagingBuffer,NULL);
+  //vkFreeMemory(deviceCtx->device,stagingBufferMemory,NULL);
+
+  //NOTE: now the cell particles buffer
+  //createBuffer(deviceCtx,cellParticlesSize,VK_BUFFER_USAGE_TRANSFER_SRC_BIT,VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT|VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,&stagingBuffer,&stagingBufferMemory);
+
+  //vkMapMemory(deviceCtx->device, stagingBufferMemory, 0, cellParticlesSize, 0, &data);
+  //memcpy(data,cellParticles,(size_t)cellParticlesSize);
+  //vkUnmapMemory(deviceCtx->device,stagingBufferMemory);
+  
+  createBuffer(deviceCtx,cellParticlesSize,VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,&(grid->cellParticlesBuffer),&(grid->cellParticlesMemory));
+  //copyBuffer(commandCtx,deviceCtx,stagingBuffer,grid->cellParticlesBuffer,cellParticlesSize);
+
+  //vkDestroyBuffer(deviceCtx->device,stagingBuffer,NULL);
+  //vkFreeMemory(deviceCtx->device,stagingBufferMemory,NULL);
+}
+
 void createReadBackBuffer(ReadbackBuffers* readbackBuffer,VkDeviceCtx* deviceCtx,Particle* particles,int particlesCount){
   VkDeviceSize bufferSize = sizeof(particles[0])*particlesCount;
   createBuffer(deviceCtx,bufferSize,VK_BUFFER_USAGE_TRANSFER_DST_BIT,VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT|VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,&(readbackBuffer->buffer),&(readbackBuffer->memory));
@@ -123,4 +174,16 @@ void cleanParticleBuffers(FrameUniforms* particlesBuffers,VkDeviceCtx* deviceCtx
 
   vkDestroyBuffer(deviceCtx->device, particlesBuffers->buffers[1], NULL);
   vkFreeMemory(deviceCtx->device, particlesBuffers->memory[1], NULL);
+}
+
+
+void cleanGridBuffer(GridBuffer* gridBuffer,VkDeviceCtx* deviceCtx,CommandCtx* commandCtx){
+  vkDestroyBuffer(deviceCtx->device, gridBuffer->cellCountBuffer, NULL);
+  vkFreeMemory(deviceCtx->device, gridBuffer->cellCountMemory, NULL);
+
+  vkDestroyBuffer(deviceCtx->device, gridBuffer->cellStartBuffer, NULL);
+  vkFreeMemory(deviceCtx->device, gridBuffer->cellStartMemory, NULL);
+
+  vkDestroyBuffer(deviceCtx->device, gridBuffer->cellParticlesBuffer, NULL);
+  vkFreeMemory(deviceCtx->device, gridBuffer->cellParticlesMemory, NULL);
 }
